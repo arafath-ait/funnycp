@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Art Canvas Renderer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px;
+      background-color: #121212;
+      color: #f5f5f5;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    #artCanvas {
+      width: 100%;
+      max-width: 600px;
+      height: auto;
+      aspect-ratio: 400 / 556;
+      border: 1px solid #333;
+      background-color: #1e1e1e;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .status {
+      font-size: 14px;
+      color: #bbbbbb;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="artCanvas" width="400" height="556"></canvas>
+  <div id="statusText" class="status">തയ്യാറാക്കുന്നു...</div>
+
+  <script>
+    (() => {
+      const w = 400;
+      const h = 556;
+      const totalPixels = w * h; // 222,400 pixels
+      const expectedHexLength = totalPixels * 6; // 1,334,400 hex chars
+
+      // ഇവിടെ നിങ്ങളുടെ മുഴുവൻ RRGGBB hex സ്ട്രിംഗ് പേസ്റ്റ് ചെയ്യുക
+      const rawHex = "";
+
+      const canvas = document.getElementById("artCanvas");
+      const statusText = document.getElementById("statusText");
+
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      // അനാവശ്യ സ്പേസ്, പുതിയ വരികൾ എന്നിവ നീക്കം ചെയ്യുന്നു
+      const cleanHex = rawHex.replace(/[^0-9a-fA-F]/g, "");
+
+      const imgData = ctx.createImageData(w, h);
+      const data = imgData.data;
+
+      // ഹെക്സ് സ്ട്രിംഗ് ഉണ്ടെങ്കിൽ മാത്രം പിക്സലുകൾ വരയ്ക്കുന്നു
+      const availablePixels = Math.min(totalPixels, Math.floor(cleanHex.length / 6));
+
+      for (let i = 0; i < availablePixels; i++) {
+        const offset = i * 6;
+        const r = parseInt(cleanHex.slice(offset, offset + 2), 16);
+        const g = parseInt(cleanHex.slice(offset + 2, offset + 4), 16);
+        const b = parseInt(cleanHex.slice(offset + 4, offset + 6), 16);
+
+        const idx = i * 4;
+        data[idx] = Number.isNaN(r) ? 0 : r;
+        data[idx + 1] = Number.isNaN(g) ? 0 : g;
+        data[idx + 2] = Number.isNaN(b) ? 0 : b;
+        data[idx + 3] = 255;
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+
+      if (cleanHex.length === 0) {
+        statusText.textContent =
+          "rawHex ശൂന്യമാണ്. കോഡിലെ rawHex വേരിയബിളിൽ നിങ്ങളുടെ ഹെക്സ് സ്ട്രിംഗ് ചേർക്കുക.";
+      } else if (cleanHex.length < expectedHexLength) {
+        statusText.textContent = `ഭാഗികമായി വരച്ചു: ${availablePixels.toLocaleString()} / ${totalPixels.toLocaleString()} പിക്സലുകൾ (കുറവുള്ള ഭാഗം സുതാര്യമായിരിക്കും).`;
+      } else {
+        statusText.textContent = `പൂർണ്ണമായി വരച്ചു: ${totalPixels.toLocaleString()} പിക്സലുകൾ.`;
+      }
+    })();
+  </script>
+</body>
+</html>
